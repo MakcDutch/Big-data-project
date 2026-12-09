@@ -1,0 +1,1624 @@
+{
+  "datasets": [
+    {
+      "name": "kpi",
+      "displayName": "Headline numbers",
+      "queryLines": [
+        "SELECT d.stations, d.valid_station_days, d.who_exceed_pct, d.pm25_avg,\n       m.model_mae, m.baseline_mae, m.improvement_pct,\n       a.pm25_flagged_pct\nFROM (SELECT COUNT(DISTINCT location_id) AS stations,\n             COUNT_IF(is_valid_day) AS valid_station_days,\n             ROUND(100 * COUNT_IF(exceeds_who) / COUNT_IF(is_valid_day), 1) AS who_exceed_pct,\n             ROUND(AVG(CASE WHEN is_valid_day THEN pm25_mean END), 1) AS pm25_avg\n      FROM workspace.airwatch.bi_daily_pm25) d\nCROSS JOIN (SELECT ROUND(model_mae, 2) AS model_mae, ROUND(baseline_mae, 2) AS baseline_mae, improvement_pct\n            FROM workspace.airwatch.bi_model_scorecard WHERE is_overall AND split = 'test') m\nCROSS JOIN (SELECT ROUND(100 * SUM(n_flagged) / SUM(n_readings), 2) AS pm25_flagged_pct\n            FROM workspace.airwatch.bi_anomaly_rates WHERE parameter = 'pm25') a"
+      ]
+    },
+    {
+      "name": "station_summary",
+      "displayName": "Station summary",
+      "queryLines": [
+        "SELECT station_name, city, country,\n       CASE provider_type WHEN 'government' THEN 'державна' ELSE 'дешевий сенсор' END AS provider,\n       valid_days, who_exceed_days, who_exceed_pct, pm25_avg, times_who_annual_guideline,\n       pm25_avg_heating, pm25_avg_non_heating, heating_ratio, pm25_worst_day\nFROM workspace.airwatch.bi_station_summary\nORDER BY who_exceed_pct DESC"
+      ]
+    },
+    {
+      "name": "monthly_city",
+      "displayName": "Monthly PM2.5 by city",
+      "queryLines": [
+        "SELECT city, month_start,\n       ROUND(AVG(CASE WHEN is_valid_day THEN pm25_mean END), 1) AS pm25_avg\nFROM workspace.airwatch.bi_daily_pm25\nGROUP BY city, month_start\nORDER BY month_start"
+      ]
+    },
+    {
+      "name": "season",
+      "displayName": "WHO exceedance by season",
+      "queryLines": [
+        "SELECT CASE season WHEN 'winter' THEN '1 зима' WHEN 'spring' THEN '2 весна'\n                   WHEN 'summer' THEN '3 літо' ELSE '4 осінь' END AS season_label,\n       ROUND(100 * COUNT_IF(exceeds_who) / COUNT_IF(is_valid_day), 1) AS who_exceed_pct\nFROM workspace.airwatch.bi_daily_pm25\nGROUP BY season"
+      ]
+    },
+    {
+      "name": "weekday",
+      "displayName": "PM2.5 by weekday",
+      "queryLines": [
+        "SELECT CONCAT(weekday_num, ' ', weekday_name) AS weekday_label,\n       ROUND(AVG(CASE WHEN is_valid_day THEN pm25_mean END), 2) AS pm25_avg\nFROM workspace.airwatch.bi_daily_pm25\nGROUP BY weekday_num, weekday_name"
+      ]
+    },
+    {
+      "name": "hour_profile",
+      "displayName": "PM2.5 by local hour",
+      "queryLines": [
+        "SELECT hour_local,\n       CASE WHEN heating_season THEN 'опалювальний сезон' ELSE 'поза сезоном' END AS period,\n       ROUND(AVG(pm25), 2) AS pm25_avg\nFROM workspace.airwatch.bi_hourly_pm25\nGROUP BY hour_local, heating_season\nORDER BY hour_local"
+      ]
+    },
+    {
+      "name": "heating_by_station",
+      "displayName": "Heating vs non-heating by station",
+      "queryLines": [
+        "SELECT station_name, 'опалювальний (жовт.–квіт.)' AS period, pm25_avg_heating AS pm25_avg FROM workspace.airwatch.bi_station_summary\nUNION ALL\nSELECT station_name, 'поза сезоном (трав.–вер.)', pm25_avg_non_heating FROM workspace.airwatch.bi_station_summary"
+      ]
+    },
+    {
+      "name": "score_by_station",
+      "displayName": "Model vs baseline by station",
+      "queryLines": [
+        "SELECT scope AS station_name, 'модель (GBT)' AS predictor, model_mae AS mae\nFROM workspace.airwatch.bi_model_scorecard WHERE split = 'test' AND NOT is_overall\nUNION ALL\nSELECT scope, 'базова: завтра = сьогодні', baseline_mae\nFROM workspace.airwatch.bi_model_scorecard WHERE split = 'test' AND NOT is_overall"
+      ]
+    },
+    {
+      "name": "scorecard",
+      "displayName": "Scorecard",
+      "queryLines": [
+        "SELECT split, scope, city, model_mae, baseline_mae, improvement_pct, model_rmse, baseline_rmse\nFROM workspace.airwatch.bi_model_scorecard\nORDER BY split, is_overall DESC, improvement_pct DESC"
+      ]
+    },
+    {
+      "name": "forecast_points",
+      "displayName": "Forecast vs actual",
+      "queryLines": [
+        "SELECT station_name, ROUND(pm25_actual, 1) AS pm25_actual, ROUND(pm25_model, 1) AS pm25_model\nFROM workspace.airwatch.bi_forecast"
+      ]
+    },
+    {
+      "name": "forecast_series",
+      "displayName": "Forecast time series, busiest station",
+      "queryLines": [
+        "WITH pick AS (\n  SELECT location_id FROM workspace.airwatch.bi_forecast\n  GROUP BY location_id ORDER BY COUNT(*) DESC, location_id LIMIT 1\n)\nSELECT f.target_date, f.station_name, 'факт' AS series, ROUND(f.pm25_actual, 1) AS pm25 FROM workspace.airwatch.bi_forecast f JOIN pick USING (location_id)\nUNION ALL\nSELECT f.target_date, f.station_name, 'модель', ROUND(f.pm25_model, 1) FROM workspace.airwatch.bi_forecast f JOIN pick USING (location_id)\nUNION ALL\nSELECT f.target_date, f.station_name, 'базова', ROUND(f.pm25_baseline, 1) FROM workspace.airwatch.bi_forecast f JOIN pick USING (location_id)"
+      ]
+    },
+    {
+      "name": "anomaly_by_station",
+      "displayName": "PM2.5 anomaly flags by station and rule",
+      "queryLines": [
+        "SELECT station_name,\n       CASE rule WHEN 'frozen_value' THEN 'завислі значення' WHEN 'sudden_jump' THEN 'різкий стрибок'\n                 ELSE 'robust z-score' END AS rule_label,\n       COUNT(*) AS flags\nFROM workspace.airwatch.bi_anomalies\nWHERE parameter = 'pm25'\nGROUP BY station_name, rule"
+      ]
+    },
+    {
+      "name": "anomaly_by_provider",
+      "displayName": "Flagged share by provider",
+      "queryLines": [
+        "SELECT CASE provider_type WHEN 'government' THEN 'державна станція' ELSE 'дешевий сенсор' END AS provider,\n       CASE WHEN parameter = 'pm25' THEN 'PM2.5' ELSE 'усі параметри' END AS scope,\n       ROUND(100 * SUM(n_flagged) / SUM(n_readings), 2) AS flagged_pct\nFROM workspace.airwatch.bi_anomaly_rates\nGROUP BY provider_type, CASE WHEN parameter = 'pm25' THEN 'PM2.5' ELSE 'усі параметри' END"
+      ]
+    },
+    {
+      "name": "quarantine",
+      "displayName": "Quarantine by rule",
+      "queryLines": [
+        "SELECT dq_rule, dq_reason, SUM(n_rows) AS n_rows\nFROM workspace.airwatch.bi_quarantine_summary\nGROUP BY dq_rule, dq_reason\nORDER BY n_rows DESC"
+      ]
+    },
+    {
+      "name": "dq_checks",
+      "displayName": "Latest data-quality checks",
+      "queryLines": [
+        "SELECT checked_table, rule, n_checked, n_failed, status, checked_at\nFROM workspace.airwatch.bi_dq_checks\nORDER BY CASE status WHEN 'FAIL' THEN 1 WHEN 'WARN' THEN 2 ELSE 3 END, checked_table, rule"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "air_quality",
+      "displayName": "1 · Якість повітря і норма ВООЗ",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "air_quality_w1",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Як часто повітря гірше за денну норму ВООЗ для PM2.5?\n\n",
+                "Дані OpenAQ, державні станції та дешеві сенсори в Польщі й Чехії. Перевищення: середній PM2.5 за добу понад 15 µg/m³ (норма ВООЗ 2021). Рахуємо тільки повні дні станції, тобто ≥ 18 годин вимірювань."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "air_quality_w2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi",
+                  "fields": [
+                    {
+                      "name": "stations",
+                      "expression": "`stations`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "stations",
+                  "displayName": "станцій"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Станцій у вибірці"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "air_quality_w3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi",
+                  "fields": [
+                    {
+                      "name": "valid_station_days",
+                      "expression": "`valid_station_days`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "valid_station_days",
+                  "displayName": "днів"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Повних станціє-днів"
+              }
+            }
+          },
+          "position": {
+            "x": 1,
+            "y": 2,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "air_quality_w4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi",
+                  "fields": [
+                    {
+                      "name": "who_exceed_pct",
+                      "expression": "`who_exceed_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "who_exceed_pct",
+                  "displayName": "%"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Днів понад норму ВООЗ, %"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "air_quality_w5",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi",
+                  "fields": [
+                    {
+                      "name": "pm25_avg",
+                      "expression": "`pm25_avg`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "pm25_avg",
+                  "displayName": "µg/m³"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Середній PM2.5, µg/m³",
+                "showDescription": true,
+                "description": "Довгострокова норма ВООЗ: 5 µg/m³."
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "air_quality_w6",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "station_summary",
+                  "fields": [
+                    {
+                      "name": "station_name",
+                      "expression": "`station_name`"
+                    },
+                    {
+                      "name": "provider",
+                      "expression": "`provider`"
+                    },
+                    {
+                      "name": "who_exceed_pct",
+                      "expression": "`who_exceed_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "who_exceed_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Днів понад норму, %"
+                },
+                "y": {
+                  "fieldName": "station_name",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Станція"
+                },
+                "color": {
+                  "fieldName": "provider",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Тип станції"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Частка днів понад норму ВООЗ по станціях"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "air_quality_w7",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "monthly_city",
+                  "fields": [
+                    {
+                      "name": "city",
+                      "expression": "`city`"
+                    },
+                    {
+                      "name": "month_start",
+                      "expression": "`month_start`"
+                    },
+                    {
+                      "name": "pm25_avg",
+                      "expression": "`pm25_avg`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "month_start",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Місяць"
+                },
+                "y": {
+                  "fieldName": "pm25_avg",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Середній PM2.5, µg/m³"
+                },
+                "color": {
+                  "fieldName": "city",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Місто"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Помісячний PM2.5 по містах"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 4,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "air_quality_w8",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "season",
+                  "fields": [
+                    {
+                      "name": "season_label",
+                      "expression": "`season_label`"
+                    },
+                    {
+                      "name": "who_exceed_pct",
+                      "expression": "`who_exceed_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "season_label",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Сезон"
+                },
+                "y": {
+                  "fieldName": "who_exceed_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Днів понад норму, %"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Перевищення по сезонах"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 2,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "air_quality_w9",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "weekday",
+                  "fields": [
+                    {
+                      "name": "weekday_label",
+                      "expression": "`weekday_label`"
+                    },
+                    {
+                      "name": "pm25_avg",
+                      "expression": "`pm25_avg`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "weekday_label",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "День тижня"
+                },
+                "y": {
+                  "fieldName": "pm25_avg",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Середній PM2.5, µg/m³"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "PM2.5 за днями тижня",
+                "showDescription": true,
+                "description": "1 = понеділок, дати в UTC."
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 10,
+            "width": 2,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "air_quality_w10",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "hour_profile",
+                  "fields": [
+                    {
+                      "name": "hour_local",
+                      "expression": "`hour_local`"
+                    },
+                    {
+                      "name": "period",
+                      "expression": "`period`"
+                    },
+                    {
+                      "name": "pm25_avg",
+                      "expression": "`pm25_avg`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "hour_local",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Година (місцевий час)"
+                },
+                "y": {
+                  "fieldName": "pm25_avg",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Середній PM2.5, µg/m³"
+                },
+                "color": {
+                  "fieldName": "period",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Період"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Добовий профіль PM2.5",
+                "showDescription": true,
+                "description": "Місцевий час CET/CEST."
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 10,
+            "width": 2,
+            "height": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "heating",
+      "displayName": "2 · Опалювальний сезон",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "heating_w1",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Наскільки опалювальний сезон погіршує повітря?\n\n",
+                "Опалювальний сезон: жовтень–квітень (те саме визначення, що й у фічах моделі). heating ratio = середній PM2.5 у сезоні / поза ним; 2.0 означає вдвічі брудніше повітря."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "heating_w2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "heating_by_station",
+                  "fields": [
+                    {
+                      "name": "station_name",
+                      "expression": "`station_name`"
+                    },
+                    {
+                      "name": "period",
+                      "expression": "`period`"
+                    },
+                    {
+                      "name": "pm25_avg",
+                      "expression": "`pm25_avg`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "station_name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Станція"
+                },
+                "y": {
+                  "fieldName": "pm25_avg",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Середній PM2.5, µg/m³"
+                },
+                "color": {
+                  "fieldName": "period",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Період"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "PM2.5 у сезоні та поза ним"
+              },
+              "mark": {
+                "layout": "group"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "heating_w3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "station_summary",
+                  "fields": [
+                    {
+                      "name": "station_name",
+                      "expression": "`station_name`"
+                    },
+                    {
+                      "name": "city",
+                      "expression": "`city`"
+                    },
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    },
+                    {
+                      "name": "provider",
+                      "expression": "`provider`"
+                    },
+                    {
+                      "name": "valid_days",
+                      "expression": "`valid_days`"
+                    },
+                    {
+                      "name": "who_exceed_days",
+                      "expression": "`who_exceed_days`"
+                    },
+                    {
+                      "name": "who_exceed_pct",
+                      "expression": "`who_exceed_pct`"
+                    },
+                    {
+                      "name": "pm25_avg",
+                      "expression": "`pm25_avg`"
+                    },
+                    {
+                      "name": "times_who_annual_guideline",
+                      "expression": "`times_who_annual_guideline`"
+                    },
+                    {
+                      "name": "pm25_avg_heating",
+                      "expression": "`pm25_avg_heating`"
+                    },
+                    {
+                      "name": "pm25_avg_non_heating",
+                      "expression": "`pm25_avg_non_heating`"
+                    },
+                    {
+                      "name": "heating_ratio",
+                      "expression": "`heating_ratio`"
+                    },
+                    {
+                      "name": "pm25_worst_day",
+                      "expression": "`pm25_worst_day`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "station_name",
+                    "displayName": "Станція"
+                  },
+                  {
+                    "fieldName": "city",
+                    "displayName": "Місто"
+                  },
+                  {
+                    "fieldName": "country",
+                    "displayName": "Країна"
+                  },
+                  {
+                    "fieldName": "provider",
+                    "displayName": "Тип"
+                  },
+                  {
+                    "fieldName": "valid_days",
+                    "displayName": "Повних днів"
+                  },
+                  {
+                    "fieldName": "who_exceed_days",
+                    "displayName": "Днів понад норму"
+                  },
+                  {
+                    "fieldName": "who_exceed_pct",
+                    "displayName": "Понад норму, %"
+                  },
+                  {
+                    "fieldName": "pm25_avg",
+                    "displayName": "Середній PM2.5"
+                  },
+                  {
+                    "fieldName": "times_who_annual_guideline",
+                    "displayName": "× норми 5 µg/m³"
+                  },
+                  {
+                    "fieldName": "pm25_avg_heating",
+                    "displayName": "У сезоні"
+                  },
+                  {
+                    "fieldName": "pm25_avg_non_heating",
+                    "displayName": "Поза сезоном"
+                  },
+                  {
+                    "fieldName": "heating_ratio",
+                    "displayName": "Heating ratio"
+                  },
+                  {
+                    "fieldName": "pm25_worst_day",
+                    "displayName": "Найгірший день"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Підсумок по станціях"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "forecast",
+      "displayName": "3 · Прогноз на завтра",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "forecast_w1",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Чи прогнозує модель PM2.5 на завтра краще, ніж «завтра = сьогодні»?\n\n",
+                "Spark ML GBTRegressor на лагах, ковзному середньому та календарних ознаках, тестовий період (останні 20 % днів). Модель і метрики залоговані в MLflow, модель зареєстрована в Unity Catalog."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "forecast_w2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi",
+                  "fields": [
+                    {
+                      "name": "model_mae",
+                      "expression": "`model_mae`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "model_mae",
+                  "displayName": "µg/m³"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "MAE моделі (test)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "forecast_w3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi",
+                  "fields": [
+                    {
+                      "name": "baseline_mae",
+                      "expression": "`baseline_mae`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "baseline_mae",
+                  "displayName": "µg/m³"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "MAE базової (test)"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "forecast_w4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi",
+                  "fields": [
+                    {
+                      "name": "improvement_pct",
+                      "expression": "`improvement_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "improvement_pct",
+                  "displayName": "%"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Модель краща на, %"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "forecast_w5",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "score_by_station",
+                  "fields": [
+                    {
+                      "name": "station_name",
+                      "expression": "`station_name`"
+                    },
+                    {
+                      "name": "predictor",
+                      "expression": "`predictor`"
+                    },
+                    {
+                      "name": "mae",
+                      "expression": "`mae`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "station_name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Станція"
+                },
+                "y": {
+                  "fieldName": "mae",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "MAE, µg/m³"
+                },
+                "color": {
+                  "fieldName": "predictor",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Прогноз"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "MAE по станціях: модель vs базова"
+              },
+              "mark": {
+                "layout": "group"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "forecast_w6",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "forecast_points",
+                  "fields": [
+                    {
+                      "name": "station_name",
+                      "expression": "`station_name`"
+                    },
+                    {
+                      "name": "pm25_actual",
+                      "expression": "`pm25_actual`"
+                    },
+                    {
+                      "name": "pm25_model",
+                      "expression": "`pm25_model`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "scatter",
+              "encodings": {
+                "x": {
+                  "fieldName": "pm25_actual",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Факт, µg/m³"
+                },
+                "y": {
+                  "fieldName": "pm25_model",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Прогноз, µg/m³"
+                },
+                "color": {
+                  "fieldName": "station_name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Станція"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Прогноз vs факт",
+                "showDescription": true,
+                "description": "Ідеальна модель лежить на діагоналі."
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 4,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "forecast_w7",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "forecast_series",
+                  "fields": [
+                    {
+                      "name": "target_date",
+                      "expression": "`target_date`"
+                    },
+                    {
+                      "name": "series",
+                      "expression": "`series`"
+                    },
+                    {
+                      "name": "pm25",
+                      "expression": "`pm25`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "target_date",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Дата"
+                },
+                "y": {
+                  "fieldName": "pm25",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "PM2.5, µg/m³"
+                },
+                "color": {
+                  "fieldName": "series",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Ряд"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Факт, модель і базова на одній станції",
+                "showDescription": true,
+                "description": "Станція з найбільшою кількістю тестових днів."
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "forecast_w8",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "scorecard",
+                  "fields": [
+                    {
+                      "name": "split",
+                      "expression": "`split`"
+                    },
+                    {
+                      "name": "scope",
+                      "expression": "`scope`"
+                    },
+                    {
+                      "name": "city",
+                      "expression": "`city`"
+                    },
+                    {
+                      "name": "model_mae",
+                      "expression": "`model_mae`"
+                    },
+                    {
+                      "name": "baseline_mae",
+                      "expression": "`baseline_mae`"
+                    },
+                    {
+                      "name": "improvement_pct",
+                      "expression": "`improvement_pct`"
+                    },
+                    {
+                      "name": "model_rmse",
+                      "expression": "`model_rmse`"
+                    },
+                    {
+                      "name": "baseline_rmse",
+                      "expression": "`baseline_rmse`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "split",
+                    "displayName": "Вибірка"
+                  },
+                  {
+                    "fieldName": "scope",
+                    "displayName": "Станція"
+                  },
+                  {
+                    "fieldName": "city",
+                    "displayName": "Місто"
+                  },
+                  {
+                    "fieldName": "model_mae",
+                    "displayName": "MAE модель"
+                  },
+                  {
+                    "fieldName": "baseline_mae",
+                    "displayName": "MAE базова"
+                  },
+                  {
+                    "fieldName": "improvement_pct",
+                    "displayName": "Краще на, %"
+                  },
+                  {
+                    "fieldName": "model_rmse",
+                    "displayName": "RMSE модель"
+                  },
+                  {
+                    "fieldName": "baseline_rmse",
+                    "displayName": "RMSE базова"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Усі метрики (valid і test)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "quality",
+      "displayName": "4 · Якість даних і аномалії",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "quality_w1",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Яким сенсорам можна довіряти?\n\n",
+                "Два рівні: правила якості в Silver відкидають неможливі значення в карантин, а детектор у Gold позначає підозрілі, але можливі показання: завислі значення, різкі стрибки, robust z-score."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "quality_w2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi",
+                  "fields": [
+                    {
+                      "name": "pm25_flagged_pct",
+                      "expression": "`pm25_flagged_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "pm25_flagged_pct",
+                  "displayName": "%"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Позначених показань PM2.5, %"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "quality_w3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "anomaly_by_provider",
+                  "fields": [
+                    {
+                      "name": "provider",
+                      "expression": "`provider`"
+                    },
+                    {
+                      "name": "scope",
+                      "expression": "`scope`"
+                    },
+                    {
+                      "name": "flagged_pct",
+                      "expression": "`flagged_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "provider",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Тип станції"
+                },
+                "y": {
+                  "fieldName": "flagged_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Позначено, %"
+                },
+                "color": {
+                  "fieldName": "scope",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Показники"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Аномалії: державні станції vs дешеві сенсори"
+              },
+              "mark": {
+                "layout": "group"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "quality_w4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "anomaly_by_station",
+                  "fields": [
+                    {
+                      "name": "station_name",
+                      "expression": "`station_name`"
+                    },
+                    {
+                      "name": "rule_label",
+                      "expression": "`rule_label`"
+                    },
+                    {
+                      "name": "flags",
+                      "expression": "`flags`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "flags",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Позначених показань PM2.5"
+                },
+                "y": {
+                  "fieldName": "station_name",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Станція"
+                },
+                "color": {
+                  "fieldName": "rule_label",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Правило"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Аномалії PM2.5 по станціях і правилах"
+              },
+              "mark": {
+                "layout": "stack"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "quality_w5",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "quarantine",
+                  "fields": [
+                    {
+                      "name": "dq_rule",
+                      "expression": "`dq_rule`"
+                    },
+                    {
+                      "name": "dq_reason",
+                      "expression": "`dq_reason`"
+                    },
+                    {
+                      "name": "n_rows",
+                      "expression": "`n_rows`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "dq_rule",
+                    "displayName": "Правило"
+                  },
+                  {
+                    "fieldName": "dq_reason",
+                    "displayName": "Причина"
+                  },
+                  {
+                    "fieldName": "n_rows",
+                    "displayName": "Рядків"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Карантин Silver"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "quality_w6",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "dq_checks",
+                  "fields": [
+                    {
+                      "name": "checked_table",
+                      "expression": "`checked_table`"
+                    },
+                    {
+                      "name": "rule",
+                      "expression": "`rule`"
+                    },
+                    {
+                      "name": "n_checked",
+                      "expression": "`n_checked`"
+                    },
+                    {
+                      "name": "n_failed",
+                      "expression": "`n_failed`"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "checked_at",
+                      "expression": "`checked_at`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "checked_table",
+                    "displayName": "Таблиця"
+                  },
+                  {
+                    "fieldName": "rule",
+                    "displayName": "Перевірка"
+                  },
+                  {
+                    "fieldName": "n_checked",
+                    "displayName": "Перевірено"
+                  },
+                  {
+                    "fieldName": "n_failed",
+                    "displayName": "Не пройшло"
+                  },
+                  {
+                    "fieldName": "status",
+                    "displayName": "Статус"
+                  },
+                  {
+                    "fieldName": "checked_at",
+                    "displayName": "Коли"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Останні перевірки якості (dq_audit)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 13,
+            "width": 3,
+            "height": 5
+          }
+        }
+      ]
+    }
+  ]
+}

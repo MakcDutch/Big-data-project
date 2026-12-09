@@ -53,3 +53,14 @@ stations = spark.read.parquet(f"{root}/dim_station")
 ML-запуск успішний: Databricks Job run `793046783369127` ([сторінка запуску](https://dbc-1766f78b-980d.cloud.databricks.com/?o=7474659920821008#job/937255282249404/run/793046783369127)). Модель зареєстрована в Unity Catalog як `workspace.airwatch.pm25_forecaster:1`. У `gold_predictions` записано 982 тестові рядки, у `gold_model_metrics` — 80 метрик (загальні та по станціях для validation/test). На test MAE моделі — `4.3265`, baseline MAE («завтра = сьогодні») — `4.5397`; модель краща приблизно на 4,7%. Test RMSE: модель `6.2500`, baseline `6.6016`. Для UC реєстрації `05_ml_train.py` передає MLflow сигнатуру входів/виходу, а для Spark ML Serverless використовує тимчасовий volume `workspace.default.airwatch_mlflow_tmp` через `dfs_tmpdir`.
 
 Блок Ярополка з Gold, ML і аномаліями виконаний на поточному повному Silver. Вихідні Gold-таблиці доступні в `workspace.airwatch` для наступного учасника.
+
+## Максим: BI, аналіз, Genie, Job і презентація
+
+Гілка: `p3-bi-analysis`. Бере лише таблиці Назара та Ярополка і створює тільки об'єкти `bi_*` та `analysis_headlines`. Подробиці в [bi_analysis.md](bi_analysis.md).
+
+- 11 в'юх `bi_*` у `workspace.airwatch` з [`sql/bi_views.sql`](../sql/bi_views.sql), ноутбук `06_bi_refresh`.
+- `07_analysis` відповідає на Q1–Q4, пише `analysis_headlines` і повертає JSON із числами для презентації.
+- Дашборд AI/BI (4 сторінки) і Genie space згенеровані кодом; Job `airwatch-end-to-end` описаний у [`jobs/airwatch_job.json`](../jobs/airwatch_job.json).
+- 13 тестів на локальному PySpark, включно з Gold-функціями Ярополка на синтетичних даних.
+
+Стан: код і тести готові. Запуск `06`/`07` на повних даних, імпорт дашборду, створення Genie і Job у Databricks ще треба виконати і записати в [run_log.md](run_log.md).
