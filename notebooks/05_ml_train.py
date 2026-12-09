@@ -35,6 +35,17 @@ pipeline = Pipeline(stages=[
 with mlflow.start_run() as run:
     mlflow.log_params({"model": "GBTRegressor", "maxIter": 50, "valid_start": str(valid_start), "test_start": str(test_start)})
     model = pipeline.fit(train)
+    model_name = f"{catalog}.{schema}.pm25_forecaster"
+    model_info = mlflow.spark.log_model(
+        model,
+        artifact_path="model",
+        registered_model_name=model_name,
+    )
+    if model_info.registered_model_version is None:
+        raise RuntimeError(f"MLflow did not return a registered version for {model_name}")
+    model_version = f"{model_name}:{model_info.registered_model_version}"
+    mlflow.set_tag("registered_model_version", model_version)
+
     metric_rows = []
     test_predictions = None
     for split_name, frame in [("valid", valid), ("test", test)]:
@@ -53,7 +64,7 @@ with mlflow.start_run() as run:
                 prefix = "" if label == "overall" else f"station:{row['location_id']}:"
                 for metric in ("model_mae", "model_rmse", "baseline_mae", "baseline_rmse"):
                     value = row[metric]
-                    metric_rows.append((run.info.run_id, split_name, f"{prefix}{metric}", float(value)))
+                    metric_rows.append((model_version, split_name, f"{prefix}{metric}", float(value)))
                     if label == "overall":
                         mlflow.log_metric(f"{split_name}_{metric}", float(value))
         if split_name == "test":
@@ -68,13 +79,6 @@ with mlflow.start_run() as run:
         f"model_beats_baseline={beats_baseline}"
     )
 
-    predictions = test_predictions.withColumn("model_version", F.lit(run.info.run_id))
+    predictions = test_predictions.withColumn("model_version", F.lit(model_version))
     predictions.select("location_id", "date", "y_true", "y_pred", "y_pred_baseline", "model_version").write.format("delta").mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{catalog}.{schema}.gold_predictions")
     spark.createDataFrame(metric_rows, ["model_version", "split", "metric", "value"]).write.format("delta").mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{catalog}.{schema}.gold_model_metrics")
-    # Databricks must have Unity Catalog as the model registry. The fully
-    # qualified name follows the same configurable catalog/schema as tables.
-    mlflow.spark.log_model(
-        model,
-        artifact_path="model",
-        registered_model_name=f"{catalog}.{schema}.pm25_forecaster",
-    )

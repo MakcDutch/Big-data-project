@@ -36,7 +36,7 @@ stations = spark.read.parquet(f"{root}/dim_station")
 
 - `gold_daily_station`: добове середнє, максимум, число різних годин та `exceeds_who` для PM2.5 понад 15.
 - `gold_features`: лаги 1/2/7 днів, ковзне середнє за 7 днів, календарні ознаки та `target_next_day`.
-- `gold_predictions`: тестовий прогноз, baseline «завтра = сьогодні» та `model_version` (MLflow run ID).
+- `gold_predictions`: тестовий прогноз, baseline «завтра = сьогодні» та `model_version` у форматі `catalog.schema.pm25_forecaster:<registry_version>`.
 - `gold_model_metrics`: MAE/RMSE загалом та окремо для станцій; назви метрик для станцій мають формат `station:<location_id>:<metric>`.
 - `gold_anomalies`: заморожені показання, стрибки та robust z-score. `score` залежить від `rule`: довжина серії, підписана зміна або robust z-score.
 
