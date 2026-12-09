@@ -7,7 +7,15 @@ import sys
 
 from pyspark.sql import Window, functions as F, types as T
 
-repo = next(path for path in (Path.cwd(), *Path.cwd().parents) if (path / "src/airwatch/archive.py").is_file())
+# Serverless compute does not guarantee the process working directory. Resolve
+# the Git-folder root from this notebook's absolute Workspace path instead.
+notebook_workspace_path = dbutils.notebook.entry_point.getDbutils().notebook().getContext().notebookPath().get()
+notebook_path = Path(notebook_workspace_path)
+if not str(notebook_path).startswith("/Workspace/"):
+    notebook_path = Path("/Workspace") / str(notebook_path).lstrip("/")
+repo = notebook_path.parent.parent
+if not (repo / "src/airwatch/archive.py").is_file():
+    raise FileNotFoundError(f"Could not locate the project src directory from {notebook_workspace_path}")
 sys.path.insert(0, str(repo))
 from src.airwatch.archive import load_stations
 

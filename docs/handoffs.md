@@ -42,6 +42,8 @@ stations = spark.read.parquet(f"{root}/dim_station")
 
 Пороги аномалій задаються віджетами `frozen_hours`, `jump_threshold` і `robust_z_threshold`. Реєстрація моделі очікує Unity Catalog registry та дозвіл на створення `workspace.airwatch.pm25_forecaster`.
 
+Ноутбуки підготовлені для Databricks Serverless: `00_config` знаходить Git-папку через абсолютний Workspace-шлях, а не поточну директорію процесу. У Free Edition serverless compute доступний без оплати, з лімітами використання.
+
 ### Поточний стан
 
 Gold-ноутбуки ще не запускалися. Семпл має лише один місяць і п’ять станцій, тож підходить для перевірки Gold та початкового прогону моделі, але не для надійного часового поділу train/validation/test. Для оцінки потрібен повний Silver за період до 2026-11-01.
