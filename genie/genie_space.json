@@ -1,0 +1,475 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "215832c720965efeb553d2f65ca64558",
+        "question": [
+          "Яке місто має найбрудніше повітря?"
+        ]
+      },
+      {
+        "id": "41f8124af3035a829d2031c356220dc2",
+        "question": [
+          "Порівняй PM2.5 взимку і влітку по містах"
+        ]
+      },
+      {
+        "id": "578b7b0c88da5b0a8edc6fc2dc68c73b",
+        "question": [
+          "Наскільки модель краща за базовий прогноз?"
+        ]
+      },
+      {
+        "id": "93cf428944c9590e93c53e5f785dc910",
+        "question": [
+          "Скільки днів у Кракові PM2.5 був вище норми ВООЗ?"
+        ]
+      },
+      {
+        "id": "96d6bd700d6855168782b11511a64183",
+        "question": [
+          "Які станції мають найбільше завислих значень?"
+        ]
+      },
+      {
+        "id": "c7da2d2c3b015a6b88c7124bc5f8334c",
+        "question": [
+          "Який найгірший день за PM2.5 і на якій станції?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "workspace.airwatch.bi_anomalies",
+        "column_configs": [
+          {
+            "column_name": "city",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "parameter",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "provider_type",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "rule",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "station_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "workspace.airwatch.bi_anomaly_rates",
+        "column_configs": [
+          {
+            "column_name": "city",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "parameter",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "provider_type",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "station_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "workspace.airwatch.bi_daily_pm25",
+        "column_configs": [
+          {
+            "column_name": "city",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "country",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "provider_type",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "season",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "station_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "weekday_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "workspace.airwatch.bi_forecast",
+        "column_configs": [
+          {
+            "column_name": "city",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "country",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "provider_type",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "station_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "workspace.airwatch.bi_hourly_pm25",
+        "column_configs": [
+          {
+            "column_name": "city",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "country",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "provider_type",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "station_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "workspace.airwatch.bi_model_scorecard",
+        "column_configs": [
+          {
+            "column_name": "city",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "provider_type",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "scope",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "split",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "workspace.airwatch.bi_monthly_pm25",
+        "column_configs": [
+          {
+            "column_name": "city",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "country",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "provider_type",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "station_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "workspace.airwatch.bi_quarantine_summary",
+        "column_configs": [
+          {
+            "column_name": "city",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "dq_rule",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "parameter",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "station_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "workspace.airwatch.bi_station",
+        "column_configs": [
+          {
+            "column_name": "city",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "country",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "provider_type",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "station_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "workspace.airwatch.bi_station_summary",
+        "column_configs": [
+          {
+            "column_name": "city",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "country",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "provider_type",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "station_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "36446912ab185a00a34f67e416419ab3",
+        "content": [
+          "You are an air-quality analyst for the AirWatch project (UCU Big Data course). Answer in the language of the question (usually Ukrainian).\n",
+          "\n",
+          "DATA\n",
+          "- Hourly measurements from the OpenAQ archive for selected monitoring stations in Poland (PL) and Czechia (CZ), January 2025 to October 2026.\n",
+          "- bi_station lists the stations. provider_type 'government' = official reference station, 'low_cost' = low-cost sensor. Never invent stations or cities that are not in bi_station; if asked about another city or country (for example Ukraine), say it is not in the data.\n",
+          "- PM2.5 values are µg/m³. Dates in the daily tables are UTC dates; hour_local in bi_hourly_pm25 is local time (CET/CEST).\n",
+          "\n",
+          "WHO GUIDELINE AND VALID DAYS\n",
+          "- The WHO 2021 daily guideline for PM2.5 is 15 µg/m³; the long-term (annual) guideline is 5 µg/m³.\n",
+          "- A station-day is valid only when is_valid_day = true (at least 18 hourly values). exceeds_who is already false for invalid days.\n",
+          "- Share of days above the guideline = COUNT_IF(exceeds_who) / COUNT_IF(is_valid_day). Average PM2.5 = AVG(pm25_mean) over valid days only.\n",
+          "- For per-station totals prefer bi_station_summary; for monthly trends bi_monthly_pm25; for hour-of-day profiles bi_hourly_pm25.\n",
+          "- Never average station-level percentages to get an overall percentage; recompute from bi_daily_pm25.\n",
+          "\n",
+          "HEATING SEASON\n",
+          "- heating_season = October to April. heating_ratio in bi_station_summary = average PM2.5 in heating season / outside it.\n",
+          "\n",
+          "FORECAST MODEL\n",
+          "- The model (Spark ML GBTRegressor, registered as pm25_forecaster) predicts the next day's mean PM2.5 for a station. The baseline is \"tomorrow = today\" (persistence).\n",
+          "- Report quality with bi_model_scorecard: use split = 'test' unless the user asks for validation. is_overall = true is the overall row; other rows are per station (scope = station name).\n",
+          "- improvement_pct > 0 means the model has lower MAE than the baseline. Errors are in µg/m³.\n",
+          "- bi_forecast has one row per test forecast: feature_date is the last observed day, target_date the forecast day; model_error = forecast - actual (negative = under-forecast).\n",
+          "\n",
+          "ANOMALIES AND DATA QUALITY\n",
+          "- bi_anomalies holds flagged readings. rule = 'frozen_value' (the same value for 6+ hours in a row, score = run length), 'sudden_jump' (hour-to-hour change >= 25, score = signed change), 'robust_z_score' (score = robust z, flagged when |z| >= 3.5). One reading can be flagged by several rules.\n",
+          "- For \"what share of readings is anomalous\" use bi_anomaly_rates: SUM(n_flagged) / SUM(n_readings); it counts each reading once.\n",
+          "- A flag means \"suspicious\", not \"proven wrong\". Impossible values never reach Silver: they are in bi_quarantine_summary (for example negative concentrations)."
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "0051836831b25b0f9e31e7585c1027d3",
+        "question": [
+          "Скільки рядків потрапило в карантин і з яких причин?"
+        ],
+        "sql": [
+          "SELECT dq_rule, dq_reason, SUM(n_rows) AS n_rows\n",
+          "FROM workspace.airwatch.bi_quarantine_summary\n",
+          "GROUP BY dq_rule, dq_reason\n",
+          "ORDER BY n_rows DESC"
+        ]
+      },
+      {
+        "id": "1aa5f1a5f8f15b81871e50dd3986633e",
+        "question": [
+          "Який відсоток днів перевищує денну норму ВООЗ для PM2.5?"
+        ],
+        "sql": [
+          "SELECT COUNT(DISTINCT location_id) AS stations,\n",
+          "       COUNT_IF(is_valid_day) AS valid_station_days,\n",
+          "       COUNT_IF(exceeds_who) AS who_exceed_days,\n",
+          "       ROUND(100 * COUNT_IF(exceeds_who) / COUNT_IF(is_valid_day), 1) AS who_exceed_pct,\n",
+          "       ROUND(AVG(CASE WHEN is_valid_day THEN pm25_mean END), 2) AS pm25_avg,\n",
+          "       MIN(date) AS first_date,\n",
+          "       MAX(date) AS last_date\n",
+          "FROM workspace.airwatch.bi_daily_pm25"
+        ]
+      },
+      {
+        "id": "2af4f268112455e3aa127c20447364e7",
+        "question": [
+          "Як змінюється забруднення PM2.5 по сезонах?"
+        ],
+        "sql": [
+          "SELECT season,\n",
+          "       COUNT_IF(is_valid_day) AS valid_station_days,\n",
+          "       ROUND(100 * COUNT_IF(exceeds_who) / COUNT_IF(is_valid_day), 1) AS who_exceed_pct,\n",
+          "       ROUND(AVG(CASE WHEN is_valid_day THEN pm25_mean END), 2) AS pm25_avg\n",
+          "FROM workspace.airwatch.bi_daily_pm25\n",
+          "GROUP BY season\n",
+          "ORDER BY CASE season WHEN 'winter' THEN 1 WHEN 'spring' THEN 2 WHEN 'summer' THEN 3 ELSE 4 END"
+        ]
+      },
+      {
+        "id": "2d4eaf8286cc54d88da1dcc5a50f0dc1",
+        "question": [
+          "На яких станціях найчастіше перевищується норма ВООЗ?"
+        ],
+        "sql": [
+          "SELECT station_name, city, provider_type, valid_days, who_exceed_days, who_exceed_pct,\n",
+          "       pm25_avg, times_who_annual_guideline\n",
+          "FROM workspace.airwatch.bi_station_summary\n",
+          "ORDER BY who_exceed_pct DESC"
+        ]
+      },
+      {
+        "id": "3c80b522d2705caa81d41d83c8d7ccda",
+        "question": [
+          "Чи частіше дешеві сенсори дають аномалії, ніж державні станції?"
+        ],
+        "sql": [
+          "SELECT provider_type,\n",
+          "       SUM(n_readings) AS readings,\n",
+          "       ROUND(100 * SUM(n_flagged) / SUM(n_readings), 2) AS flagged_pct,\n",
+          "       ROUND(100 * SUM(CASE WHEN parameter = 'pm25' THEN n_flagged END)\n",
+          "             / SUM(CASE WHEN parameter = 'pm25' THEN n_readings END), 2) AS pm25_flagged_pct\n",
+          "FROM workspace.airwatch.bi_anomaly_rates\n",
+          "GROUP BY provider_type\n",
+          "ORDER BY provider_type"
+        ]
+      },
+      {
+        "id": "85af7487e2e158148afe5a49d2425634",
+        "question": [
+          "Наскільки модель краща за прогноз «завтра = сьогодні»?"
+        ],
+        "sql": [
+          "SELECT split, model_version, model_mae, baseline_mae, improvement_pct, model_rmse, baseline_rmse\n",
+          "FROM workspace.airwatch.bi_model_scorecard\n",
+          "WHERE is_overall\n",
+          "ORDER BY CASE split WHEN 'valid' THEN 1 ELSE 2 END"
+        ]
+      },
+      {
+        "id": "cfc886b5a9e45078a074294987cdbe2d",
+        "question": [
+          "Наскільки опалювальний сезон погіршує PM2.5?"
+        ],
+        "sql": [
+          "SELECT ROUND(AVG(CASE WHEN is_valid_day AND heating_season THEN pm25_mean END), 2) AS pm25_avg_heating,\n",
+          "       ROUND(AVG(CASE WHEN is_valid_day AND NOT heating_season THEN pm25_mean END), 2) AS pm25_avg_non_heating,\n",
+          "       ROUND(AVG(CASE WHEN is_valid_day AND heating_season THEN pm25_mean END)\n",
+          "             / AVG(CASE WHEN is_valid_day AND NOT heating_season THEN pm25_mean END), 2) AS heating_ratio,\n",
+          "       ROUND(100 * COUNT_IF(exceeds_who AND heating_season)\n",
+          "             / NULLIF(COUNT_IF(exceeds_who), 0), 1) AS share_of_exceed_days_in_heating_pct\n",
+          "FROM workspace.airwatch.bi_daily_pm25"
+        ]
+      },
+      {
+        "id": "d13848e178625b93a358464c48cc9473",
+        "question": [
+          "На яких станціях модель прогнозує найкраще?"
+        ],
+        "sql": [
+          "SELECT scope AS station_name, city, model_mae, baseline_mae, improvement_pct\n",
+          "FROM workspace.airwatch.bi_model_scorecard\n",
+          "WHERE split = 'test' AND NOT is_overall\n",
+          "ORDER BY improvement_pct DESC"
+        ]
+      },
+      {
+        "id": "da722ced838056e7b5587379ab370fdc",
+        "question": [
+          "О котрій годині доби повітря найбрудніше?"
+        ],
+        "sql": [
+          "SELECT hour_local,\n",
+          "       ROUND(AVG(pm25), 2) AS pm25_avg,\n",
+          "       ROUND(AVG(CASE WHEN heating_season THEN pm25 END), 2) AS pm25_avg_heating,\n",
+          "       ROUND(AVG(CASE WHEN NOT heating_season THEN pm25 END), 2) AS pm25_avg_non_heating\n",
+          "FROM workspace.airwatch.bi_hourly_pm25\n",
+          "GROUP BY hour_local\n",
+          "ORDER BY hour_local"
+        ]
+      }
+    ]
+  }
+}

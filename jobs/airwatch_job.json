@@ -1,0 +1,81 @@
+{
+  "name": "airwatch-end-to-end",
+  "description": "AirWatch Lakehouse: OpenAQ -> Bronze -> Silver -> quality checks -> Gold -> ML + anomalies -> BI views -> analysis. One run at a time per schema.",
+  "max_concurrent_runs": 1,
+  "queue": {"enabled": true},
+  "timeout_seconds": 7200,
+  "tags": {"project": "airwatch", "course": "ucu-big-data"},
+  "git_source": {
+    "git_url": "https://github.com/MakcDutch/Big-data-project.git",
+    "git_provider": "gitHub",
+    "git_branch": "main"
+  },
+  "parameters": [
+    {"name": "catalog", "default": "workspace"},
+    {"name": "schema", "default": "airwatch"},
+    {"name": "volume", "default": "raw"},
+    {"name": "countries", "default": "PL,CZ"},
+    {"name": "date_from", "default": "2025-01-01"},
+    {"name": "date_to", "default": "2026-11-01"},
+    {"name": "city_cap", "default": "2"},
+    {"name": "source_mode", "default": "volume"},
+    {"name": "files_per_trigger", "default": ""},
+    {"name": "sample_mode", "default": "false"},
+    {"name": "benchmark", "default": "false"},
+    {"name": "run_id", "default": "{{job.run_id}}"},
+    {"name": "frozen_hours", "default": "6"},
+    {"name": "jump_threshold", "default": "25.0"},
+    {"name": "robust_z_threshold", "default": "3.5"},
+    {"name": "test_fraction", "default": "0.2"},
+    {"name": "mlflow_dfs_tmp", "default": "/Volumes/workspace/default/airwatch_mlflow_tmp/sparkml"}
+  ],
+  "tasks": [
+    {
+      "task_key": "bronze_ingest",
+      "max_retries": 0,
+      "notebook_task": {"notebook_path": "notebooks/01_bronze_ingest.py", "source": "GIT"}
+    },
+    {
+      "task_key": "silver_build",
+      "depends_on": [{"task_key": "bronze_ingest"}],
+      "max_retries": 0,
+      "notebook_task": {"notebook_path": "notebooks/02_silver_build.py", "source": "GIT"}
+    },
+    {
+      "task_key": "validate",
+      "depends_on": [{"task_key": "silver_build"}],
+      "max_retries": 0,
+      "notebook_task": {"notebook_path": "notebooks/03_validate.py", "source": "GIT"}
+    },
+    {
+      "task_key": "gold_build",
+      "depends_on": [{"task_key": "validate"}],
+      "max_retries": 0,
+      "notebook_task": {"notebook_path": "notebooks/04_gold_build.py", "source": "GIT"}
+    },
+    {
+      "task_key": "ml_train",
+      "depends_on": [{"task_key": "gold_build"}],
+      "max_retries": 0,
+      "notebook_task": {"notebook_path": "notebooks/05_ml_train.py", "source": "GIT"}
+    },
+    {
+      "task_key": "anomalies",
+      "depends_on": [{"task_key": "validate"}],
+      "max_retries": 0,
+      "notebook_task": {"notebook_path": "notebooks/05b_anomalies.py", "source": "GIT"}
+    },
+    {
+      "task_key": "bi_refresh",
+      "depends_on": [{"task_key": "ml_train"}, {"task_key": "anomalies"}],
+      "max_retries": 0,
+      "notebook_task": {"notebook_path": "notebooks/06_bi_refresh.py", "source": "GIT"}
+    },
+    {
+      "task_key": "analysis",
+      "depends_on": [{"task_key": "bi_refresh"}],
+      "max_retries": 0,
+      "notebook_task": {"notebook_path": "notebooks/07_analysis.py", "source": "GIT"}
+    }
+  ]
+}
