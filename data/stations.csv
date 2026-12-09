@@ -1,0 +1,10 @@
+location_id,name,country,city,provider_type,source_url
+6386,"Warszawa, ul. Wokalna",PL,Warszawa,government,https://explore.openaq.org/locations/6386
+10516,"Kraków, ul. Bulwarowa",PL,Kraków,government,https://explore.openaq.org/locations/10516
+10566,"Wrocław, wyb. Conrada-Korzeniowskiego",PL,Wrocław,government,https://explore.openaq.org/locations/10566
+10627,"Jarosław, ul. Pruchnicka",PL,Jarosław,government,https://explore.openaq.org/locations/10627
+10776,"Warszawa, Al. Niepodległości",PL,Warszawa,government,https://explore.openaq.org/locations/10776
+2403877,"Prague, Stodůlky",CZ,Prague,low_cost,https://explore.openaq.org/locations/2403877
+3239057,"Kraków, Petrażyckiego",PL,Kraków,low_cost,https://explore.openaq.org/locations/3239057
+3285962,"Gdańsk, ul. Leczkowa",PL,Gdańsk,government,https://explore.openaq.org/locations/3285962
+3285963,"Gdańsk, ul. Wyzwolenia",PL,Gdańsk,government,https://explore.openaq.org/locations/3285963
