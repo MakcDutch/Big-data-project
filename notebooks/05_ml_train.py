@@ -1,7 +1,21 @@
 # Databricks notebook source
 # Chronological train/validation/test split; no random split across time.
-# MAGIC %run ./00_config
+from pathlib import Path
+import sys
 
+notebook_workspace_path = dbutils.notebook.entry_point.getDbutils().notebook().getContext().notebookPath().get()
+notebook_path = Path(notebook_workspace_path)
+if not str(notebook_path).startswith("/Workspace/"):
+    notebook_path = Path("/Workspace") / str(notebook_path).lstrip("/")
+repo = notebook_path.parent.parent
+if not (repo / "src/airwatch/gold.py").is_file():
+    raise FileNotFoundError(f"Could not locate project source from {notebook_workspace_path}")
+sys.path.insert(0, str(repo))
+
+dbutils.widgets.text("catalog", "workspace")
+dbutils.widgets.text("schema", "airwatch")
+catalog = dbutils.widgets.get("catalog")
+schema = dbutils.widgets.get("schema")
 dbutils.widgets.text("test_fraction", "0.2")
 test_fraction = float(dbutils.widgets.get("test_fraction"))
 assert 0 < test_fraction < 0.5
