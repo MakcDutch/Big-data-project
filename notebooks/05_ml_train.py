@@ -14,8 +14,15 @@ sys.path.insert(0, str(repo))
 
 dbutils.widgets.text("catalog", "workspace")
 dbutils.widgets.text("schema", "airwatch")
+dbutils.widgets.text(
+    "mlflow_dfs_tmp",
+    "/Volumes/workspace/default/airwatch_mlflow_tmp/sparkml",
+)
 catalog = dbutils.widgets.get("catalog")
 schema = dbutils.widgets.get("schema")
+mlflow_dfs_tmp = dbutils.widgets.get("mlflow_dfs_tmp").strip()
+if not mlflow_dfs_tmp.startswith("/Volumes/"):
+    raise ValueError("mlflow_dfs_tmp must point to a writable Unity Catalog Volume path")
 dbutils.widgets.text("test_fraction", "0.2")
 test_fraction = float(dbutils.widgets.get("test_fraction"))
 assert 0 < test_fraction < 0.5
@@ -54,6 +61,7 @@ with mlflow.start_run() as run:
         model,
         artifact_path="model",
         registered_model_name=model_name,
+        dfs_tmpdir=mlflow_dfs_tmp,
     )
     if model_info.registered_model_version is None:
         raise RuntimeError(f"MLflow did not return a registered version for {model_name}")

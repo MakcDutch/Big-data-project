@@ -40,12 +40,12 @@ stations = spark.read.parquet(f"{root}/dim_station")
 - `gold_model_metrics`: MAE/RMSE загалом та окремо для станцій; назви метрик для станцій мають формат `station:<location_id>:<metric>`.
 - `gold_anomalies`: заморожені показання, стрибки та robust z-score. `score` залежить від `rule`: довжина серії, підписана зміна або robust z-score.
 
-Пороги аномалій задаються віджетами `frozen_hours`, `jump_threshold` і `robust_z_threshold`. Реєстрація моделі очікує Unity Catalog registry та дозвіл на створення `workspace.airwatch.pm25_forecaster`.
+Пороги аномалій задаються віджетами `frozen_hours`, `jump_threshold` і `robust_z_threshold`. MLflow використовує тимчасовий шлях `/Volumes/workspace/default/airwatch_mlflow_tmp/sparkml`, оскільки Spark ML на Serverless вимагає writable UC Volume. Реєстрація моделі очікує Unity Catalog registry та дозвіл на створення `workspace.airwatch.pm25_forecaster`.
 
-Ноутбуки підготовлені для Databricks Serverless: `00_config` знаходить Git-папку через абсолютний Workspace-шлях, а не поточну директорію процесу. У Free Edition serverless compute доступний без оплати, з лімітами використання.
+Ноутбуки підготовлені для Databricks Serverless. `00_config` знаходить Git-папку через абсолютний Workspace-шлях, а ноутбуки Gold самостійно встановлюють імпортний шлях. У Free Edition serverless compute доступний без оплати, з лімітами використання.
 
-Для запису Gold користувачу потрібні `USE_CATALOG`, `USE_SCHEMA` і `CREATE TABLE` на `workspace.airwatch`; для повторного перезапису вже створених Gold-таблиць також потрібен `MODIFY` на цих таблицях. Поточний Databricks запуск підтвердив читання повного Silver, але завершився помилкою `PERMISSION_DENIED: ... does not have CREATE TABLE on Schema 'workspace.airwatch'`.
+Для запису Gold користувачу потрібні `USE_CATALOG`, `USE_SCHEMA` і `CREATE TABLE` на `workspace.airwatch`. MLflow в Serverless потребує Spark ML environment version 4+, запис у тимчасовий UC Volume та `CREATE MODEL` на `workspace.airwatch` для реєстрації моделі.
 
 ### Поточний стан
 
-Gold-ноутбуки ще не запускалися. Семпл має лише один місяць і п’ять станцій, тож підходить для перевірки Gold та початкового прогону моделі, але не для надійного часового поділу train/validation/test. Для оцінки потрібен повний Silver за період до 2026-11-01.
+`04_gold_build` успішно запущено на повній Silver: `gold_daily_station` має 25 928 рядків. `05b_anomalies` успішно створив `gold_anomalies` із 66 115 рядками. Для MLflow створено окремий тимчасовий volume `workspace.default.airwatch_mlflow_tmp`; notebook передає його шлях у `dfs_tmpdir`. Модельне навчання ще треба повторити після надання `CREATE MODEL` на `workspace.airwatch` користувачу `kalmuk.pn@ucu.edu.ua`.
