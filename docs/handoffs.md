@@ -44,6 +44,8 @@ stations = spark.read.parquet(f"{root}/dim_station")
 
 Ноутбуки підготовлені для Databricks Serverless: `00_config` знаходить Git-папку через абсолютний Workspace-шлях, а не поточну директорію процесу. У Free Edition serverless compute доступний без оплати, з лімітами використання.
 
+Для запису Gold користувачу потрібні `USE_CATALOG`, `USE_SCHEMA` і `CREATE TABLE` на `workspace.airwatch`; для повторного перезапису вже створених Gold-таблиць також потрібен `MODIFY` на цих таблицях. Поточний Databricks запуск підтвердив читання повного Silver, але завершився помилкою `PERMISSION_DENIED: ... does not have CREATE TABLE on Schema 'workspace.airwatch'`.
+
 ### Поточний стан
 
 Gold-ноутбуки ще не запускалися. Семпл має лише один місяць і п’ять станцій, тож підходить для перевірки Gold та початкового прогону моделі, але не для надійного часового поділу train/validation/test. Для оцінки потрібен повний Silver за період до 2026-11-01.
