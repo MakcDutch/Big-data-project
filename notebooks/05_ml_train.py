@@ -28,6 +28,7 @@ test_fraction = float(dbutils.widgets.get("test_fraction"))
 assert 0 < test_fraction < 0.5
 
 import mlflow
+from mlflow.models import infer_signature
 from pyspark.ml import Pipeline
 from pyspark.ml.feature import VectorAssembler
 from pyspark.ml.regression import GBTRegressor
@@ -57,11 +58,15 @@ with mlflow.start_run() as run:
     mlflow.log_params({"model": "GBTRegressor", "maxIter": 50, "valid_start": str(valid_start), "test_start": str(test_start)})
     model = pipeline.fit(train)
     model_name = f"{catalog}.{schema}.pm25_forecaster"
+    signature_input = train.select(*inputs).limit(5)
+    signature_output = model.transform(signature_input).select("prediction")
+    signature = infer_signature(signature_input, signature_output)
     model_info = mlflow.spark.log_model(
         model,
         artifact_path="model",
         registered_model_name=model_name,
         dfs_tmpdir=mlflow_dfs_tmp,
+        signature=signature,
     )
     if model_info.registered_model_version is None:
         raise RuntimeError(f"MLflow did not return a registered version for {model_name}")
