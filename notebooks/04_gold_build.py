@@ -1,11 +1,8 @@
 # Databricks notebook source
 # Gold aggregates and forecasting features. Parameters are widgets so the
 # notebook can run independently before the full project job exists.
+%run ./00_config
 
-dbutils.widgets.text("catalog", "workspace")
-dbutils.widgets.text("schema", "airwatch")
-catalog = dbutils.widgets.get("catalog")
-schema = dbutils.widgets.get("schema")
 source = f"{catalog}.{schema}.silver_measurements"
 daily_target = f"{catalog}.{schema}.gold_daily_station"
 features_target = f"{catalog}.{schema}.gold_features"

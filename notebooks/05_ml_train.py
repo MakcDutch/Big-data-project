@@ -1,10 +1,8 @@
 # Databricks notebook source
 # Chronological train/validation/test split; no random split across time.
-dbutils.widgets.text("catalog", "workspace")
-dbutils.widgets.text("schema", "airwatch")
+%run ./00_config
+
 dbutils.widgets.text("test_fraction", "0.2")
-catalog = dbutils.widgets.get("catalog")
-schema = dbutils.widgets.get("schema")
 test_fraction = float(dbutils.widgets.get("test_fraction"))
 assert 0 < test_fraction < 0.5
 
