@@ -56,10 +56,15 @@ def build_features(daily: DataFrame) -> DataFrame:
 
 
 def build_anomalies(silver: DataFrame, frozen_hours: int = 6,
+                    jump_threshold: float = 25.0,
                     robust_z_threshold: float = 3.5) -> DataFrame:
     """Flag frozen runs, large hour-to-hour jumps, and station robust z-scores."""
     if frozen_hours < 2:
         raise ValueError("frozen_hours must be at least 2")
+    if jump_threshold <= 0:
+        raise ValueError("jump_threshold must be positive")
+    if robust_z_threshold <= 0:
+        raise ValueError("robust_z_threshold must be positive")
     ordered = Window.partitionBy("location_id", "sensor_id", "parameter").orderBy("ts_utc")
     rows = ordered.rowsBetween(Window.unboundedPreceding, Window.currentRow)
     base = silver.withColumn("ts_utc", F.to_timestamp("ts_utc"))
@@ -78,12 +83,24 @@ def build_anomalies(silver: DataFrame, frozen_hours: int = 6,
     station = Window.partitionBy("location_id", "parameter")
     base = base.withColumn("_median", F.percentile_approx("value", 0.5).over(station))
     base = base.withColumn("_mad", F.percentile_approx(F.abs(F.col("value") - F.col("_median")), 0.5).over(station))
-    base = base.withColumn("_robust_z", F.when(F.col("_mad") > 0, 0.6745 * (F.col("value") - F.col("_median")) / F.col("_mad")))
+    base = base.withColumn(
+        "_robust_z",
+        F.when(
+            F.col("_mad") > 0,
+            0.6745 * (F.col("value") - F.col("_median")) / F.col("_mad"),
+        ).when(
+            # With a zero MAD the standard score is undefined. Give nonmedian
+            # readings a signed score at the configured cutoff so constant
+            # sensors can still surface an isolated outlier.
+            F.col("value") != F.col("_median"),
+            F.signum(F.col("value") - F.col("_median")) * F.lit(robust_z_threshold),
+        ).otherwise(F.lit(0.0)),
+    )
     frozen = base.filter(F.col("_run_len") >= frozen_hours).select(
         "location_id", "sensor_id", "ts_utc", "parameter",
         F.lit("frozen_value").alias("rule"), F.col("_run_len").cast("double").alias("score"),
     )
-    jumps = base.filter(F.abs(F.col("value") - F.col("_prev")) >= 25.0).select(
+    jumps = base.filter(F.abs(F.col("value") - F.col("_prev")) >= jump_threshold).select(
         "location_id", "sensor_id", "ts_utc", "parameter",
         F.lit("sudden_jump").alias("rule"),
         (F.col("value") - F.col("_prev")).cast("double").alias("score"),
