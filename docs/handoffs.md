@@ -48,4 +48,8 @@ stations = spark.read.parquet(f"{root}/dim_station")
 
 ### Поточний стан
 
-`04_gold_build` успішно запущено на повній Silver: `gold_daily_station` має 25 928 рядків. `05b_anomalies` успішно створив `gold_anomalies` із 66 115 рядками. Для MLflow створено окремий тимчасовий volume `workspace.default.airwatch_mlflow_tmp`; notebook передає його шлях у `dfs_tmpdir`. Модельне навчання ще треба повторити після надання `CREATE MODEL` на `workspace.airwatch` користувачу `kalmuk.pn@ucu.edu.ua`.
+`04_gold_build` успішно запущено на повній Silver: `gold_daily_station` має 25 928 рядків. `05b_anomalies` успішно створив `gold_anomalies` із 66 115 рядками.
+
+ML-запуск успішний: Databricks Job run `793046783369127` ([сторінка запуску](https://dbc-1766f78b-980d.cloud.databricks.com/?o=7474659920821008#job/937255282249404/run/793046783369127)). Модель зареєстрована в Unity Catalog як `workspace.airwatch.pm25_forecaster:1`. У `gold_predictions` записано 982 тестові рядки, у `gold_model_metrics` — 80 метрик (загальні та по станціях для validation/test). На test MAE моделі — `4.3265`, baseline MAE («завтра = сьогодні») — `4.5397`; модель краща приблизно на 4,7%. Test RMSE: модель `6.2500`, baseline `6.6016`. Для UC реєстрації `05_ml_train.py` передає MLflow сигнатуру входів/виходу, а для Spark ML Serverless використовує тимчасовий volume `workspace.default.airwatch_mlflow_tmp` через `dfs_tmpdir`.
+
+Блок Ярополка з Gold, ML і аномаліями виконаний на поточному повному Silver. Вихідні Gold-таблиці доступні в `workspace.airwatch` для наступного учасника.
