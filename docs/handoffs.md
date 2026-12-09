@@ -1,25 +1,47 @@
-# Handoffs
+# Передача Silver Ярополку
+
+## Ранній зразок
+
+Знімок Parquet доступний у `/Volumes/workspace/airwatch/raw/handoffs/sample_PL_2025-01-01_2025-02-01_cap2/`. У каталозі `silver_measurements` є **19 177** рядків із контрактними полями, а `dim_station` містить метадані п’яти відібраних станцій. Ярополку надано `USE_SCHEMA` і `READ_VOLUME` для зразка та `SELECT` на контрактні таблиці `silver_measurements` і `dim_station`.
+
+```python
+root = "/Volumes/workspace/airwatch/raw/handoffs/sample_PL_2025-01-01_2025-02-01_cap2"
+silver = spark.read.parquet(f"{root}/silver_measurements")
+stations = spark.read.parquet(f"{root}/dim_station")
+```
+
+Період включає січень 2025 року за UTC. Межі — `2025-01-01` включно та `2025-02-01` невключно. Усі п’ять станцій належать до державних мереж Польщі. Зразок придатний для розробки Gold і навчального прогону. Для порівняння країни й типу джерела використовуйте повний Silver. Знімок має окремий шлях і залишається доступним після повного запуску.
+
+| `location_id` | Місто | Покриття PM2.5 |
+|---:|---|---:|
+| 10516 | Kraków | 100,00% |
+| 10566 | Wrocław | 99,46% |
+| 10627 | Jarosław | 93,95% |
+| 10776 | Warszawa | 100,00% |
+| 3285962 | Gdańsk | 100,00% |
+
+Усі блокувальні перевірки пройшли. На рівні польських станцій-кандидатів 105 від’ємних значень потрапили до карантину. [Запуск раннього зразка](https://dbc-1766f78b-980d.cloud.databricks.com/?o=7474659920821008#job/650511621880425/run/212544062932630)
 
 ## Ярополк: Gold, ML і аномалії
 
 Гілка: `yaropolk-feature`.
 
-Підготовлено ноутбуки `04_gold_build.py`, `05_ml_train.py`, `05b_anomalies.py` і спільний `00_config.py`. Код функцій лежить у `src/airwatch/gold.py`.
+Підготовлено ноутбуки `04_gold_build.py`, `05_ml_train.py`, `05b_anomalies.py`. Код функцій лежить у `src/airwatch/gold.py`.
 
 ### Вхід
 
-Ноутбуки очікують `silver_measurements` у Unity Catalog. Мінімальна схема: `location_id`, `sensor_id`, `parameter`, `unit`, `ts_utc`, `value`. `ts_utc` має бути UTC, а `value` — числовим уніфікованим значенням. Віджетами задаються `catalog` і `schema` (типово `workspace.airwatch`).
+Ранній семпл від Назара: Parquet у `/Volumes/workspace/airwatch/raw/handoffs/sample_PL_2025-01-01_2025-02-01_cap2/`. Для запуску на семплі прочитати `silver_measurements` із цього шляху; повний пайплайн публікує `workspace.airwatch.silver_measurements`. Схема: `location_id`, `sensor_id`, `parameter`, `unit`, `ts_utc`, `value`. Час у UTC, значення типізовані й одиниці уніфіковані.
 
 ### Вихід
 
 - `gold_daily_station`: добове середнє, максимум, число різних годин та `exceeds_who` для PM2.5 понад 15.
 - `gold_features`: лаги 1/2/7 днів, ковзне середнє за 7 днів, календарні ознаки та `target_next_day`.
 - `gold_predictions`: тестовий прогноз, baseline «завтра = сьогодні» та `model_version` (MLflow run ID).
-- `gold_model_metrics`: MAE/RMSE загалом та окремо для станцій; для станцій назва метрики має формат `station:<location_id>:<metric>`.
-- `gold_anomalies`: заморожені показання, стрибки та robust z-score. Для `score` значення — довжина серії, підписана зміна або robust z-score відповідно до `rule`.
+- `gold_model_metrics`: MAE/RMSE загалом та окремо для станцій; назви метрик для станцій мають формат `station:<location_id>:<metric>`.
+- `gold_anomalies`: заморожені показання, стрибки та robust z-score. `score` залежить від `rule`: довжина серії, підписана зміна або robust z-score.
 
-Пороги аномалій задаються віджетами `frozen_hours`, `jump_threshold` і `robust_z_threshold`. Реєстрація моделі очікує Unity Catalog registry та дозвіл на створення моделі `catalog.schema.pm25_forecaster`.
+Пороги аномалій задаються віджетами `frozen_hours`, `jump_threshold` і `robust_z_threshold`. Реєстрація моделі очікує Unity Catalog registry та дозвіл на створення `workspace.airwatch.pm25_forecaster`.
 
 ### Поточний стан
 
-Код готовий для інтеграції, але ще не запускався на реальних даних: Silver-таблиця поки не надана. Перед запуском варто звірити назви колонок і одиниці з фактичною Silver-схемою.
+Gold-ноутбуки ще не запускалися. Семпл має лише один місяць і п’ять станцій, тож підходить для перевірки Gold та початкового прогону моделі, але не для надійного часового поділу train/validation/test. Для оцінки потрібен повний Silver за період до 2026-11-01.

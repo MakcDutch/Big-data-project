@@ -8,6 +8,12 @@ from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
 
 
+def _is_pm25(column: str = "parameter"):
+    """Recognize OpenAQ's normalized ``pm25`` and common display spellings."""
+    normalized = F.lower(F.regexp_replace(F.trim(F.col(column)), r"[ ._-]", ""))
+    return normalized == "pm25"
+
+
 def build_daily_station(silver: DataFrame) -> DataFrame:
     """Aggregate hourly Silver measurements by station, date, and parameter."""
     hourly = silver.withColumn("ts_utc", F.to_timestamp("ts_utc"))
@@ -19,14 +25,14 @@ def build_daily_station(silver: DataFrame) -> DataFrame:
     )
     return daily.withColumn(
         "exceeds_who",
-        (F.upper("parameter") == F.lit("PM2.5")) &
+        _is_pm25() &
         (F.col("mean_value") > F.lit(15.0)),
     )
 
 
 def build_features(daily: DataFrame) -> DataFrame:
     """Create time-ordered PM2.5 features; target is the following calendar day."""
-    pm = daily.filter(F.upper("parameter") == "PM2.5").select(
+    pm = daily.filter(_is_pm25()).select(
         "location_id", "date", F.col("mean_value").alias("pm25_mean")
     )
     # A complete date spine prevents lag(1) from silently meaning "previous
