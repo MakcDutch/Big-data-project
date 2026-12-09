@@ -8,6 +8,12 @@ from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
 
 
+def _require_columns(frame: DataFrame, required: set[str], operation: str) -> None:
+    missing = sorted(required - set(frame.columns))
+    if missing:
+        raise ValueError(f"{operation} requires columns: {', '.join(missing)}")
+
+
 def _is_pm25(column: str = "parameter"):
     """Recognize OpenAQ's normalized ``pm25`` and common display spellings."""
     normalized = F.lower(F.regexp_replace(F.trim(F.col(column)), r"[ ._-]", ""))
@@ -16,6 +22,9 @@ def _is_pm25(column: str = "parameter"):
 
 def build_daily_station(silver: DataFrame) -> DataFrame:
     """Aggregate hourly Silver measurements by station, date, and parameter."""
+    _require_columns(
+        silver, {"location_id", "parameter", "ts_utc", "value"}, "build_daily_station"
+    )
     hourly = silver.withColumn("ts_utc", F.to_timestamp("ts_utc"))
     hourly = hourly.withColumn("date", F.to_date("ts_utc"))
     daily = hourly.groupBy("location_id", "date", "parameter").agg(
@@ -55,7 +64,10 @@ def build_features(daily: DataFrame) -> DataFrame:
         .withColumn("rolling_mean_7d", F.avg("pm25_mean").over(w7))
         .withColumn("day_of_week", F.dayofweek("date"))
         .withColumn("month", F.month("date"))
-        .withColumn("heating_season", F.month("date").isin(10, 11, 12, 1, 2, 3, 4))
+        .withColumn(
+            "heating_season",
+            F.month("date").isin(10, 11, 12, 1, 2, 3, 4).cast("int"),
+        )
         .withColumn("target_next_day", F.lead("pm25_mean", 1).over(w))
         .filter(F.col("target_next_day").isNotNull())
     )
@@ -65,6 +77,11 @@ def build_anomalies(silver: DataFrame, frozen_hours: int = 6,
                     jump_threshold: float = 25.0,
                     robust_z_threshold: float = 3.5) -> DataFrame:
     """Flag frozen runs, large hour-to-hour jumps, and station robust z-scores."""
+    _require_columns(
+        silver,
+        {"location_id", "sensor_id", "parameter", "ts_utc", "value"},
+        "build_anomalies",
+    )
     if frozen_hours < 2:
         raise ValueError("frozen_hours must be at least 2")
     if jump_threshold <= 0:
