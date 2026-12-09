@@ -1,7 +1,7 @@
 # Databricks notebook source
 # Gold aggregates and forecasting features. Parameters are widgets so the
 # notebook can run independently before the full project job exists.
-%run ./00_config
+# MAGIC %run ./00_config
 
 dbutils.widgets.text("silver_path", "")
 source = f"{catalog}.{schema}.silver_measurements"

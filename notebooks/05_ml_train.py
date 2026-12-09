@@ -1,6 +1,6 @@
 # Databricks notebook source
 # Chronological train/validation/test split; no random split across time.
-%run ./00_config
+# MAGIC %run ./00_config
 
 dbutils.widgets.text("test_fraction", "0.2")
 test_fraction = float(dbutils.widgets.get("test_fraction"))

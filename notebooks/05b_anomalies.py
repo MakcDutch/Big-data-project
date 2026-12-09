@@ -1,5 +1,5 @@
 # Databricks notebook source
-%run ./00_config
+# MAGIC %run ./00_config
 
 dbutils.widgets.text("frozen_hours", "6")
 dbutils.widgets.text("jump_threshold", "25.0")
