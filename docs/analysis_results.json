@@ -1,0 +1,554 @@
+{
+  "q1_overall": [
+    {
+      "stations": 9,
+      "valid_station_days": 5007,
+      "who_exceed_days": 2095,
+      "who_exceed_pct": 41.8,
+      "pm25_avg": 17.9,
+      "first_date": "2025-01-01",
+      "last_date": "2026-10-31"
+    }
+  ],
+  "q1_by_station": [
+    {
+      "station_name": "KrakГіw, PetraЕјyckiego",
+      "city": "KrakГіw",
+      "provider_type": "low_cost",
+      "valid_days": 629,
+      "who_exceed_days": 397,
+      "who_exceed_pct": 63.1,
+      "pm25_avg": 27.92,
+      "times_who_annual_guideline": 5.6
+    },
+    {
+      "station_name": "Prague, StodЕЇlky",
+      "city": "Prague",
+      "provider_type": "low_cost",
+      "valid_days": 630,
+      "who_exceed_days": 293,
+      "who_exceed_pct": 46.5,
+      "pm25_avg": 18.99,
+      "times_who_annual_guideline": 3.8
+    },
+    {
+      "station_name": "WrocЕ‚aw, wyb. Conrada-Korzeniowskiego",
+      "city": "WrocЕ‚aw",
+      "provider_type": "government",
+      "valid_days": 566,
+      "who_exceed_days": 261,
+      "who_exceed_pct": 46.1,
+      "pm25_avg": 18.57,
+      "times_who_annual_guideline": 3.7
+    },
+    {
+      "station_name": "Warszawa, Al. NiepodlegЕ‚oЕ›ci",
+      "city": "Warszawa",
+      "provider_type": "government",
+      "valid_days": 489,
+      "who_exceed_days": 204,
+      "who_exceed_pct": 41.7,
+      "pm25_avg": 17.17,
+      "times_who_annual_guideline": 3.4
+    },
+    {
+      "station_name": "KrakГіw, ul. Bulwarowa",
+      "city": "KrakГіw",
+      "provider_type": "government",
+      "valid_days": 578,
+      "who_exceed_days": 232,
+      "who_exceed_pct": 40.1,
+      "pm25_avg": 17.48,
+      "times_who_annual_guideline": 3.5
+    },
+    {
+      "station_name": "GdaЕ„sk, ul. Leczkowa",
+      "city": "GdaЕ„sk",
+      "provider_type": "government",
+      "valid_days": 517,
+      "who_exceed_days": 196,
+      "who_exceed_pct": 37.9,
+      "pm25_avg": 15.48,
+      "times_who_annual_guideline": 3.1
+    },
+    {
+      "station_name": "JarosЕ‚aw, ul. Pruchnicka",
+      "city": "JarosЕ‚aw",
+      "provider_type": "government",
+      "valid_days": 551,
+      "who_exceed_days": 201,
+      "who_exceed_pct": 36.5,
+      "pm25_avg": 16.5,
+      "times_who_annual_guideline": 3.3
+    },
+    {
+      "station_name": "Warszawa, ul. Wokalna",
+      "city": "Warszawa",
+      "provider_type": "government",
+      "valid_days": 533,
+      "who_exceed_days": 168,
+      "who_exceed_pct": 31.5,
+      "pm25_avg": 13.59,
+      "times_who_annual_guideline": 2.7
+    },
+    {
+      "station_name": "GdaЕ„sk, ul. Wyzwolenia",
+      "city": "GdaЕ„sk",
+      "provider_type": "government",
+      "valid_days": 514,
+      "who_exceed_days": 143,
+      "who_exceed_pct": 27.8,
+      "pm25_avg": 13.14,
+      "times_who_annual_guideline": 2.6
+    }
+  ],
+  "q1_by_season": [
+    {
+      "season": "winter",
+      "valid_station_days": 1195,
+      "who_exceed_pct": 73.9,
+      "pm25_avg": 29.17
+    },
+    {
+      "season": "spring",
+      "valid_station_days": 1237,
+      "who_exceed_pct": 48.7,
+      "pm25_avg": 18.68
+    },
+    {
+      "season": "summer",
+      "valid_station_days": 1440,
+      "who_exceed_pct": 14.1,
+      "pm25_avg": 10.31
+    },
+    {
+      "season": "autumn",
+      "valid_station_days": 1135,
+      "who_exceed_pct": 35.9,
+      "pm25_avg": 14.82
+    }
+  ],
+  "q1_by_weekday": [
+    {
+      "weekday_num": 1,
+      "weekday_name": "Mon",
+      "pm25_avg": 16.62,
+      "who_exceed_pct": 38.3
+    },
+    {
+      "weekday_num": 2,
+      "weekday_name": "Tue",
+      "pm25_avg": 18.89,
+      "who_exceed_pct": 43.1
+    },
+    {
+      "weekday_num": 3,
+      "weekday_name": "Wed",
+      "pm25_avg": 19.09,
+      "who_exceed_pct": 44.3
+    },
+    {
+      "weekday_num": 4,
+      "weekday_name": "Thu",
+      "pm25_avg": 18.06,
+      "who_exceed_pct": 42.9
+    },
+    {
+      "weekday_num": 5,
+      "weekday_name": "Fri",
+      "pm25_avg": 17.46,
+      "who_exceed_pct": 40.8
+    },
+    {
+      "weekday_num": 6,
+      "weekday_name": "Sat",
+      "pm25_avg": 17.94,
+      "who_exceed_pct": 41.6
+    },
+    {
+      "weekday_num": 7,
+      "weekday_name": "Sun",
+      "pm25_avg": 17.18,
+      "who_exceed_pct": 41.9
+    }
+  ],
+  "q1_by_hour": [
+    {
+      "hour_local": 0,
+      "pm25_avg": 20.41,
+      "pm25_avg_heating": 27.61,
+      "pm25_avg_non_heating": 11.77
+    },
+    {
+      "hour_local": 1,
+      "pm25_avg": 20.44,
+      "pm25_avg_heating": 27.58,
+      "pm25_avg_non_heating": 11.72
+    },
+    {
+      "hour_local": 2,
+      "pm25_avg": 20.24,
+      "pm25_avg_heating": 27.15,
+      "pm25_avg_non_heating": 11.84
+    },
+    {
+      "hour_local": 3,
+      "pm25_avg": 20.54,
+      "pm25_avg_heating": 27.29,
+      "pm25_avg_non_heating": 11.97
+    },
+    {
+      "hour_local": 4,
+      "pm25_avg": 19.68,
+      "pm25_avg_heating": 26.12,
+      "pm25_avg_non_heating": 11.8
+    },
+    {
+      "hour_local": 5,
+      "pm25_avg": 19.33,
+      "pm25_avg_heating": 25.45,
+      "pm25_avg_non_heating": 11.8
+    },
+    {
+      "hour_local": 6,
+      "pm25_avg": 19.27,
+      "pm25_avg_heating": 25.2,
+      "pm25_avg_non_heating": 12.01
+    },
+    {
+      "hour_local": 7,
+      "pm25_avg": 19.31,
+      "pm25_avg_heating": 25.03,
+      "pm25_avg_non_heating": 12.25
+    },
+    {
+      "hour_local": 8,
+      "pm25_avg": 19.44,
+      "pm25_avg_heating": 25.35,
+      "pm25_avg_non_heating": 12.18
+    },
+    {
+      "hour_local": 9,
+      "pm25_avg": 19.17,
+      "pm25_avg_heating": 25.13,
+      "pm25_avg_non_heating": 11.99
+    },
+    {
+      "hour_local": 10,
+      "pm25_avg": 18.54,
+      "pm25_avg_heating": 24.5,
+      "pm25_avg_non_heating": 11.04
+    },
+    {
+      "hour_local": 11,
+      "pm25_avg": 17.26,
+      "pm25_avg_heating": 23.1,
+      "pm25_avg_non_heating": 10.06
+    },
+    {
+      "hour_local": 12,
+      "pm25_avg": 16.04,
+      "pm25_avg_heating": 21.48,
+      "pm25_avg_non_heating": 9.27
+    },
+    {
+      "hour_local": 13,
+      "pm25_avg": 15.04,
+      "pm25_avg_heating": 20.03,
+      "pm25_avg_non_heating": 8.79
+    },
+    {
+      "hour_local": 14,
+      "pm25_avg": 14.44,
+      "pm25_avg_heating": 19.29,
+      "pm25_avg_non_heating": 8.46
+    },
+    {
+      "hour_local": 15,
+      "pm25_avg": 14.05,
+      "pm25_avg_heating": 18.85,
+      "pm25_avg_non_heating": 8.12
+    },
+    {
+      "hour_local": 16,
+      "pm25_avg": 13.97,
+      "pm25_avg_heating": 18.71,
+      "pm25_avg_non_heating": 8.01
+    },
+    {
+      "hour_local": 17,
+      "pm25_avg": 14.1,
+      "pm25_avg_heating": 19.15,
+      "pm25_avg_non_heating": 7.84
+    },
+    {
+      "hour_local": 18,
+      "pm25_avg": 14.7,
+      "pm25_avg_heating": 20.22,
+      "pm25_avg_non_heating": 7.88
+    },
+    {
+      "hour_local": 19,
+      "pm25_avg": 15.87,
+      "pm25_avg_heating": 22.11,
+      "pm25_avg_non_heating": 8.09
+    },
+    {
+      "hour_local": 20,
+      "pm25_avg": 16.95,
+      "pm25_avg_heating": 23.83,
+      "pm25_avg_non_heating": 8.47
+    },
+    {
+      "hour_local": 21,
+      "pm25_avg": 18.32,
+      "pm25_avg_heating": 25.59,
+      "pm25_avg_non_heating": 9.47
+    },
+    {
+      "hour_local": 22,
+      "pm25_avg": 19.52,
+      "pm25_avg_heating": 26.67,
+      "pm25_avg_non_heating": 10.55
+    },
+    {
+      "hour_local": 23,
+      "pm25_avg": 20.05,
+      "pm25_avg_heating": 27.18,
+      "pm25_avg_non_heating": 11.31
+    }
+  ],
+  "q2_heating": [
+    {
+      "pm25_avg_heating": 23.95,
+      "pm25_avg_non_heating": 10.33,
+      "heating_ratio": 2.32,
+      "share_of_exceed_days_in_heating_pct": 84.9
+    }
+  ],
+  "q2_by_station": [
+    {
+      "station_name": "KrakГіw, ul. Bulwarowa",
+      "city": "KrakГіw",
+      "pm25_avg_heating": 24.31,
+      "pm25_avg_non_heating": 8.89,
+      "heating_ratio": 2.73,
+      "who_exceed_pct_heating": 68.0,
+      "who_exceed_pct_non_heating": 5.1
+    },
+    {
+      "station_name": "KrakГіw, PetraЕјyckiego",
+      "city": "KrakГіw",
+      "pm25_avg_heating": 40.09,
+      "pm25_avg_non_heating": 14.73,
+      "heating_ratio": 2.72,
+      "who_exceed_pct_heating": 84.1,
+      "who_exceed_pct_non_heating": 40.4
+    },
+    {
+      "station_name": "Warszawa, ul. Wokalna",
+      "city": "Warszawa",
+      "pm25_avg_heating": 18.71,
+      "pm25_avg_non_heating": 6.89,
+      "heating_ratio": 2.71,
+      "who_exceed_pct_heating": 54.3,
+      "who_exceed_pct_non_heating": 1.7
+    },
+    {
+      "station_name": "Prague, StodЕЇlky",
+      "city": "Prague",
+      "pm25_avg_heating": 26.63,
+      "pm25_avg_non_heating": 10.79,
+      "heating_ratio": 2.47,
+      "who_exceed_pct_heating": 69.6,
+      "who_exceed_pct_non_heating": 21.7
+    },
+    {
+      "station_name": "JarosЕ‚aw, ul. Pruchnicka",
+      "city": "JarosЕ‚aw",
+      "pm25_avg_heating": 22.31,
+      "pm25_avg_non_heating": 9.13,
+      "heating_ratio": 2.44,
+      "who_exceed_pct_heating": 60.4,
+      "who_exceed_pct_non_heating": 6.2
+    },
+    {
+      "station_name": "Warszawa, Al. NiepodlegЕ‚oЕ›ci",
+      "city": "Warszawa",
+      "pm25_avg_heating": 21.43,
+      "pm25_avg_non_heating": 9.25,
+      "heating_ratio": 2.32,
+      "who_exceed_pct_heating": 61.9,
+      "who_exceed_pct_non_heating": 4.1
+    },
+    {
+      "station_name": "WrocЕ‚aw, wyb. Conrada-Korzeniowskiego",
+      "city": "WrocЕ‚aw",
+      "pm25_avg_heating": 23.79,
+      "pm25_avg_non_heating": 12.07,
+      "heating_ratio": 1.97,
+      "who_exceed_pct_heating": 69.7,
+      "who_exceed_pct_non_heating": 16.7
+    },
+    {
+      "station_name": "GdaЕ„sk, ul. Wyzwolenia",
+      "city": "GdaЕ„sk",
+      "pm25_avg_heating": 16.93,
+      "pm25_avg_non_heating": 8.65,
+      "heating_ratio": 1.96,
+      "who_exceed_pct_heating": 47.0,
+      "who_exceed_pct_non_heating": 5.1
+    },
+    {
+      "station_name": "GdaЕ„sk, ul. Leczkowa",
+      "city": "GdaЕ„sk",
+      "pm25_avg_heating": 19.16,
+      "pm25_avg_non_heating": 10.9,
+      "heating_ratio": 1.76,
+      "who_exceed_pct_heating": 56.1,
+      "who_exceed_pct_non_heating": 15.2
+    }
+  ],
+  "q3_overall": [
+    {
+      "split": "valid",
+      "model_version": "workspace.airwatch.pm25_forecaster:1",
+      "model_mae": 7.684,
+      "baseline_mae": 8.459,
+      "improvement_pct": 9.2,
+      "model_rmse": 11.799,
+      "baseline_rmse": 12.842
+    },
+    {
+      "split": "test",
+      "model_version": "workspace.airwatch.pm25_forecaster:1",
+      "model_mae": 4.327,
+      "baseline_mae": 4.54,
+      "improvement_pct": 4.7,
+      "model_rmse": 6.25,
+      "baseline_rmse": 6.602
+    }
+  ],
+  "q3_test_detail": [
+    {
+      "test_forecasts": 982,
+      "stations": 9,
+      "first_target_date": "2026-06-22",
+      "last_target_date": "2026-10-31",
+      "model_closer_pct": 53.1,
+      "stations_model_better": 7
+    }
+  ],
+  "q3_by_station": [
+    {
+      "station_name": "GdaЕ„sk, ul. Wyzwolenia",
+      "city": "GdaЕ„sk",
+      "model_mae": 3.629,
+      "baseline_mae": 4.871,
+      "improvement_pct": 25.5
+    },
+    {
+      "station_name": "GdaЕ„sk, ul. Leczkowa",
+      "city": "GdaЕ„sk",
+      "model_mae": 2.58,
+      "baseline_mae": 3.37,
+      "improvement_pct": 23.5
+    },
+    {
+      "station_name": "Warszawa, Al. NiepodlegЕ‚oЕ›ci",
+      "city": "Warszawa",
+      "model_mae": 4.47,
+      "baseline_mae": 5.487,
+      "improvement_pct": 18.5
+    },
+    {
+      "station_name": "KrakГіw, ul. Bulwarowa",
+      "city": "KrakГіw",
+      "model_mae": 3.183,
+      "baseline_mae": 3.614,
+      "improvement_pct": 11.9
+    },
+    {
+      "station_name": "JarosЕ‚aw, ul. Pruchnicka",
+      "city": "JarosЕ‚aw",
+      "model_mae": 4.105,
+      "baseline_mae": 4.455,
+      "improvement_pct": 7.8
+    },
+    {
+      "station_name": "Warszawa, ul. Wokalna",
+      "city": "Warszawa",
+      "model_mae": 2.961,
+      "baseline_mae": 3.168,
+      "improvement_pct": 6.5
+    },
+    {
+      "station_name": "WrocЕ‚aw, wyb. Conrada-Korzeniowskiego",
+      "city": "WrocЕ‚aw",
+      "model_mae": 2.961,
+      "baseline_mae": 3.158,
+      "improvement_pct": 6.2
+    },
+    {
+      "station_name": "Prague, StodЕЇlky",
+      "city": "Prague",
+      "model_mae": 6.568,
+      "baseline_mae": 6.184,
+      "improvement_pct": -6.2
+    },
+    {
+      "station_name": "KrakГіw, PetraЕјyckiego",
+      "city": "KrakГіw",
+      "model_mae": 7.707,
+      "baseline_mae": 6.694,
+      "improvement_pct": -15.1
+    }
+  ],
+  "q4_overall": [
+    {
+      "readings": 555278,
+      "flagged_readings": 62946,
+      "flagged_pct": 11.34,
+      "pm25_flagged_pct": 6.44,
+      "quarantined_rows": 10355
+    }
+  ],
+  "q4_by_provider": [
+    {
+      "provider_type": "government",
+      "readings": 403225,
+      "flagged_pct": 8.49,
+      "pm25_flagged_pct": 7.43
+    },
+    {
+      "provider_type": "low_cost",
+      "readings": 152053,
+      "flagged_pct": 18.89,
+      "pm25_flagged_pct": 3.36
+    }
+  ],
+  "q4_by_rule": [
+    {
+      "rule": "sudden_jump",
+      "flags": 43056,
+      "stations": 9
+    },
+    {
+      "rule": "robust_z_score",
+      "flags": 22197,
+      "stations": 9
+    },
+    {
+      "rule": "frozen_value",
+      "flags": 862,
+      "stations": 8
+    }
+  ],
+  "q4_quarantine": [
+    {
+      "dq_rule": "negative_value",
+      "dq_reason": "Negative concentration, particle count or humidity",
+      "n_rows": 10355
+    }
+  ]
+}

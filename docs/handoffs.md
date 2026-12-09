@@ -63,4 +63,4 @@ ML-запуск успішний: Databricks Job run `793046783369127` ([сто�
 - Дашборд AI/BI (4 сторінки) і Genie space згенеровані кодом; Job `airwatch-end-to-end` описаний у [`jobs/airwatch_job.json`](../jobs/airwatch_job.json).
 - 13 тестів на локальному PySpark, включно з Gold-функціями Ярополка на синтетичних даних.
 
-Стан: код і тести готові. Запуск `06`/`07` на повних даних, імпорт дашборду, створення Genie і Job у Databricks ще треба виконати і записати в [run_log.md](run_log.md).
+Стан: `06_bi_refresh` і `07_analysis` успішно відпрацювали на повних даних 2026-12-09. Дашборд опубліковано, Genie space створено, Job `airwatch-end-to-end` створено. Числа для Q1–Q4 є в [bi_analysis.md](bi_analysis.md) і [analysis_results.json](analysis_results.json), запуски записано в [run_log.md](run_log.md). Залишився повний прогін Job від початку до кінця.
